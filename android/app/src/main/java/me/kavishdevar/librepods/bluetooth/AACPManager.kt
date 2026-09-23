@@ -23,6 +23,7 @@ package me.kavishdevar.librepods.bluetooth
 import android.util.Log
 import me.kavishdevar.librepods.data.Capability
 import me.kavishdevar.librepods.data.CustomEq
+import me.kavishdevar.librepods.data.XposedRemotePrefProvider
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.io.encoding.ExperimentalEncodingApi
@@ -799,7 +800,15 @@ class AACPManager {
         return packet
     }
 
+    // AirPods drop a host ~150ms after it sends smart-routing relay packets unless its DID VendorID is Apple.
+    private fun smartRoutingRelayAllowed(what: String): Boolean {
+        if (XposedRemotePrefProvider.create().getBoolean("vendor_id_hook", false)) return true
+        Log.d(TAG, "Skipping $what: smart-routing relay needs the Apple VendorID hook")
+        return false
+    }
+
     fun sendMediaInformationNewDevice(selfMacAddress: String, targetMacAddress: String): Boolean {
+        if (!smartRoutingRelayAllowed("sendMediaInformationNewDevice")) return false
         if (selfMacAddress.length != 17 || !selfMacAddress.matches(Regex("([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}")) || targetMacAddress.length != 17 || !targetMacAddress.matches(
                 Regex("([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}")
             )
@@ -856,6 +865,7 @@ class AACPManager {
     }
 
     fun sendHijackRequest(selfMacAddress: String): Boolean {
+        if (!smartRoutingRelayAllowed("sendHijackRequest")) return false
         if (selfMacAddress.length != 17 || !selfMacAddress.matches(Regex("([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}"))) {
             // throw IllegalArgumentException("MAC address must be 6 bytes")
             Log.w(TAG, "Invalid MAC address format, got: selfMacAddress=$selfMacAddress")
@@ -899,6 +909,7 @@ class AACPManager {
     }
 
     fun sendMediaInformataion(selfMacAddress: String, streamingState: Boolean = false): Boolean {
+        if (!smartRoutingRelayAllowed("sendMediaInformataion")) return false
         if (selfMacAddress.length != 17 || !selfMacAddress.matches(Regex("([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}"))) {
             // throw IllegalArgumentException("MAC address must be 6 bytes")
             Log.d(TAG, "Invalid MAC address format, got: selfMacAddress=$selfMacAddress")
@@ -956,6 +967,7 @@ class AACPManager {
     }
 
     fun sendSmartRoutingShowUI(selfMacAddress: String): Boolean {
+        if (!smartRoutingRelayAllowed("sendSmartRoutingShowUI")) return false
         if (selfMacAddress.length != 17 || !selfMacAddress.matches(Regex("([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}"))) {
             // throw IllegalArgumentException("MAC address must be 6 bytes")
             Log.w(TAG, "Invalid MAC address format, got: selfMacAddress=$selfMacAddress")
@@ -1000,6 +1012,7 @@ class AACPManager {
     }
 
     fun sendHijackReversed(selfMacAddress: String): Boolean {
+        if (!smartRoutingRelayAllowed("sendHijackReversed")) return false
         var success = false
         for (connectedDevice in connectedDevices) {
             if (connectedDevice.mac != selfMacAddress) {
@@ -1034,6 +1047,7 @@ class AACPManager {
 
 
     fun sendAddTiPiDevice(selfMacAddress: String, targetMacAddress: String): Boolean {
+        if (!smartRoutingRelayAllowed("sendAddTiPiDevice")) return false
         if (selfMacAddress.length != 17 || !selfMacAddress.matches(Regex("([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}")) || targetMacAddress.length != 17 || !targetMacAddress.matches(
                 Regex("([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}")
             )
