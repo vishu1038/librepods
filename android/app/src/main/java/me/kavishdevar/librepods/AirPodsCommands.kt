@@ -41,7 +41,14 @@ object AirPodsCommands {
 
     private val offWord = Regex("\\b(off|disable|stop|deactivate)\\b")
     private val onWord = Regex("\\b(on|enable|start|activate)\\b")
-    private val ancWord = Regex("\\b(anc|noise.?cancel\\w*|noise.?control)\\b")
+    // The AirPods mic runs over 16 kHz SCO; "noise cancellation" has come back as "voice/noise counselling".
+    private val ancWord = Regex("\\b(anc|(noise|voice).?(cancel|counsel|council|consul)\\w*|noise.?control)\\b")
+
+    /** Phrases to bias the speech recognizer toward. */
+    val biasingPhrases = arrayListOf(
+        "noise cancellation", "turn off noise cancellation", "transparency", "adaptive",
+        "conversation awareness", "battery",
+    )
 
     /** Maps a spoken phrase to an AirPods command, or null if it isn't one (so it can go to Gemini). */
     fun parse(spoken: String): Command? {

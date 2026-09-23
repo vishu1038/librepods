@@ -151,6 +151,7 @@ class VoiceCommandActivity : Activity() {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
                 putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+                putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, AirPodsCommands.biasingPhrases)
             })
         }
     }
