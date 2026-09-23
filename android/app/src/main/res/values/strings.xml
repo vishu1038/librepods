@@ -291,4 +291,20 @@
     <string name="privacy_policy">Privacy Policy</string>
     <string name="i_agree">I agree</string>
     <string name="compatibility_check_bypassed">Compatibility check bypassed. Are you sure your device is compatible?</string>
+    <string name="action_label_noise_cancellation">AirPods Noise Cancellation</string>
+    <string name="action_label_transparency">AirPods Transparency</string>
+    <string name="action_label_adaptive">AirPods Adaptive Audio</string>
+    <string name="action_label_listening_off">AirPods Listening Off</string>
+    <string name="action_label_conversation_awareness">AirPods Conversation Awareness</string>
+    <string name="action_label_battery">AirPods Battery</string>
+    <string name="action_short_noise_cancellation">Noise cancellation</string>
+    <string name="action_short_transparency">Transparency</string>
+    <string name="action_short_adaptive">Adaptive</string>
+    <string name="action_short_battery">Battery</string>
+    <string name="action_mode_set">%1$s on</string>
+    <string name="action_convo_on">Conversation Awareness on</string>
+    <string name="action_convo_off">Conversation Awareness off</string>
+    <string name="action_battery_unknown">AirPods battery not available yet</string>
+    <string name="action_airpods_not_connected">AirPods aren\'t connected to this phone</string>
+    <string name="action_unknown">Unknown AirPods action</string>
 </resources>

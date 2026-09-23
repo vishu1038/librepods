@@ -88,6 +88,9 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
             <!-- <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -96,6 +99,99 @@
                     android:host="add-magic-keys" />
             </intent-filter> -->
         </activity>
+
+        <activity
+            android:name=".AirPodsActionActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="me.kavishdevar.librepods.action.NOISE_CANCELLATION" />
+                <action android:name="me.kavishdevar.librepods.action.TRANSPARENCY" />
+                <action android:name="me.kavishdevar.librepods.action.ADAPTIVE" />
+                <action android:name="me.kavishdevar.librepods.action.LISTENING_OFF" />
+                <action android:name="me.kavishdevar.librepods.action.CONVERSATION_AWARENESS" />
+                <action android:name="me.kavishdevar.librepods.action.BATTERY" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Launcher entries Gemini can "open" by name. Disabled by default to keep the app drawer clean;
+             enable with: adb shell pm enable me.kavishdevar.librepods/me.kavishdevar.librepods.<Alias> -->
+        <activity-alias
+            android:name=".NoiseCancellationAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/action_label_noise_cancellation"
+            android:targetActivity=".AirPodsActionActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".TransparencyAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/action_label_transparency"
+            android:targetActivity=".AirPodsActionActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".AdaptiveAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/action_label_adaptive"
+            android:targetActivity=".AirPodsActionActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".ListeningOffAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/action_label_listening_off"
+            android:targetActivity=".AirPodsActionActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".ConversationAwarenessAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/action_label_conversation_awareness"
+            android:targetActivity=".AirPodsActionActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".BatteryAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/action_label_battery"
+            android:targetActivity=".AirPodsActionActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <activity
             android:name=".QuickSettingsDialogActivity"
