@@ -307,4 +307,8 @@
     <string name="action_battery_unknown">AirPods battery not available yet</string>
     <string name="action_airpods_not_connected">AirPods aren\'t connected to this phone</string>
     <string name="action_unknown">Unknown AirPods action</string>
+    <string name="voice_listening">Listening…</string>
+    <string name="voice_didnt_catch">Didn\'t catch that</string>
+    <string name="voice_asking_gemini">Asking Gemini…</string>
+    <string name="voice_mic_permission_needed">LibrePods needs microphone access for voice commands</string>
 </resources>
