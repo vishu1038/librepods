@@ -23,7 +23,6 @@ package me.kavishdevar.librepods.bluetooth
 import android.util.Log
 import me.kavishdevar.librepods.data.Capability
 import me.kavishdevar.librepods.data.CustomEq
-import me.kavishdevar.librepods.data.extractHeadTrackingSamples
 import me.kavishdevar.librepods.data.XposedRemotePrefProvider
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -37,9 +36,6 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 class AACPManager {
     private val TAG = "AACPManager[${System.identityHashCode(this)}]"
     companion object {
-        // Highest sample offset read by HeadTracking/processHeadTrackingData is 34..35.
-        const val HEAD_TRACKING_SAMPLE_MIN_SIZE = 36
-
         @Suppress("unused")
         object Opcodes {
             const val SET_FEATURE_FLAGS: Byte = 0x4D
@@ -489,13 +485,16 @@ class AACPManager {
             }
 
             Opcodes.HEADTRACKING -> {
-                val samples = extractHeadTrackingSamples(packet).filter { it.size >= HEAD_TRACKING_SAMPLE_MIN_SIZE }
-                if (samples.isEmpty()) {
-                    // Start/stop acks and descriptor messages carry no sensor sample.
-                    Log.d(TAG, "HEADTRACKING message without sample: ${packet.joinToString(" ") { "%02X".format(it) }}")
+                if (packet.size < 70) {
+                    Log.w(
+                        TAG, "Received HEADTRACKING packet too short: ${
+                        packet.joinToString(" ") {
+                            "%02X".format(it)
+                        }
+                    }")
                     return
                 }
-                samples.forEach { callback?.onHeadTrackingReceived(it) }
+                callback?.onHeadTrackingReceived(packet)
             }
 
             Opcodes.PROXIMITY_KEYS_RSP -> {

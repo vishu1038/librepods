@@ -42,13 +42,12 @@ object HeadTracking {
     private const val ORIENTATION_OFFSET = 5500
 
     fun processPacket(packet: ByteArray) {
-        // Offsets are within the SensorDataWX sample (protobuf field 3), not the AACP packet.
-        val o1 = bytesToInt(packet[24], packet[25])
-        val o2 = bytesToInt(packet[26], packet[27])
-        val o3 = bytesToInt(packet[28], packet[29])
+        val o1 = bytesToInt(packet[43], packet[44])
+        val o2 = bytesToInt(packet[45], packet[46])
+        val o3 = bytesToInt(packet[47], packet[48])
 
-        val horizontalAccel = bytesToInt(packet[32], packet[33]).toFloat()
-        val verticalAccel = bytesToInt(packet[34], packet[35]).toFloat()
+        val horizontalAccel = bytesToInt(packet[51], packet[52]).toFloat()
+        val verticalAccel = bytesToInt(packet[53], packet[54]).toFloat()
 
         if (!isCalibrated) {
             calibrationSamples.add(Triple(o1, o2, o3))

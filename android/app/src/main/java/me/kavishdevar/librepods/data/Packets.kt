@@ -245,48 +245,21 @@ class AirPodsNotifications {
     }
 }
 
-fun isHeadTrackingData(data: ByteArray): Boolean = extractHeadTrackingSamples(data).isNotEmpty()
+fun isHeadTrackingData(data: ByteArray): Boolean {
+    if (data.size <= 60) return false
 
-/**
- * Opcode 0x17 carries RTBuddy messages: a 4-byte LE descriptor (0x00100000 = SensorDataWX), a 2-byte LE
- * length, then a protobuf whose field 3 holds one raw sensor sample. Sample offsets must be taken relative
- * to that field: the preceding seq varint grows from 1 to 3 bytes over a session, so absolute packet
- * offsets drift. AirPods 4 send 60-byte samples (payload length 0x43), Pro models 0x44/0x45.
- */
-fun extractHeadTrackingSamples(packet: ByteArray): List<ByteArray> {
-    val header = byteArrayOf(0x04, 0x00, 0x04, 0x00, 0x17, 0x00, 0x00, 0x00, 0x10, 0x00)
-    if (packet.size < 12) return emptyList()
-    for (i in header.indices) if (packet[i] != header[i]) return emptyList()
-    val length = (packet[10].toInt() and 0xFF) or ((packet[11].toInt() and 0xFF) shl 8)
-    val end = minOf(packet.size, 12 + length)
-    val samples = mutableListOf<ByteArray>()
-    var pos = 12
+    val prefixPattern = byteArrayOf(
+        0x04, 0x00, 0x04, 0x00, 0x17, 0x00, 0x00, 0x00,
+        0x10, 0x00
+    )
 
-    fun readVarint(): Long? {
-        var result = 0L
-        var shift = 0
-        while (pos < end && shift < 64) {
-            val b = packet[pos++].toInt() and 0xFF
-            result = result or ((b and 0x7F).toLong() shl shift)
-            if (b and 0x80 == 0) return result
-            shift += 7
-        }
-        return null
+    for (i in prefixPattern.indices) {
+        if (data[i] != prefixPattern[i]) return false
     }
 
-    while (pos < end) {
-        val key = readVarint() ?: break
-        val field = (key ushr 3).toInt()
-        when ((key and 0x7).toInt()) {
-            0 -> readVarint() ?: break
-            2 -> {
-                val len = readVarint()?.toInt() ?: break
-                if (len < 0 || pos + len > end) break
-                if (field == 3) samples.add(packet.copyOfRange(pos, pos + len))
-                pos += len
-            }
-            else -> break
-        }
-    }
-    return samples
+    if (data[10] != 0x44.toByte() && data[10] != 0x45.toByte()) return false
+
+    if (data[11] != 0x00.toByte()) return false
+
+    return true
 }
