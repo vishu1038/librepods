@@ -22,6 +22,8 @@ package me.kavishdevar.librepods.utils
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
 import android.media.SoundPool
 import android.os.Build
 import android.os.SystemClock
@@ -66,6 +68,63 @@ class GestureFeedback(context: Context) {
     private var currentHorizontalStreamId = 0
     private var currentVerticalStreamId = 0
 
+
+    private var keepAwakeTrack: AudioTrack? = null
+    private var keepAwakeThread: Thread? = null
+    @Volatile private var keepAwakeRunning = false
+
+    /**
+     * Streams silence so A2DP stays started while detecting. From standby the stream takes ~450 ms to start,
+     * longer than the ~100 ms blips, so without this the directional feedback is never heard.
+     */
+    fun startKeepAwake() {
+        if (keepAwakeRunning) return
+        val rate = 48000
+        val minBuf = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)
+        val track = AudioTrack.Builder()
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            .setAudioFormat(
+                AudioFormat.Builder()
+                    .setSampleRate(rate)
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
+                    .build()
+            )
+            .setBufferSizeInBytes(minBuf)
+            .setTransferMode(AudioTrack.MODE_STREAM)
+            .build()
+        keepAwakeRunning = true
+        keepAwakeTrack = track
+        track.play()
+        keepAwakeThread = Thread {
+            val silence = ByteArray(minBuf)
+            while (keepAwakeRunning) {
+                if (track.write(silence, 0, silence.size) < 0) break
+            }
+        }.apply {
+            name = "GestureFeedbackKeepAwake"
+            start()
+        }
+        Log.d(TAG, "Keep-awake stream started")
+    }
+
+    fun stopKeepAwake() {
+        if (!keepAwakeRunning) return
+        keepAwakeRunning = false
+        keepAwakeThread?.join(200)
+        keepAwakeThread = null
+        keepAwakeTrack?.run {
+            try { stop() } catch (_: IllegalStateException) {}
+            release()
+        }
+        keepAwakeTrack = null
+        Log.d(TAG, "Keep-awake stream stopped")
+    }
 
     private val LEFT_VOLUME = Pair(1.0f, 0.0f)
     private val RIGHT_VOLUME = Pair(0.0f, 1.0f)

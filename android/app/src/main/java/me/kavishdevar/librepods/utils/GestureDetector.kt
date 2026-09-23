@@ -103,6 +103,7 @@ fun startDetection(doNotStop: Boolean = false, onGestureDetected: (Boolean) -> U
         Log.d(TAG, "Starting gesture detection...")
         isRunning = true
         gestureDetectedCallback = onGestureDetected
+        audio.startKeepAwake()
 
         Log.d(TAG, "started: ${airPodsService.startHeadTracking()}")
 
@@ -139,6 +140,12 @@ fun startDetection(doNotStop: Boolean = false, onGestureDetected: (Boolean) -> U
         detectionJob?.cancel()
         detectionJob = null
         gestureDetectedCallback = null
+
+        // Let the confirmation sound (played just before this) finish before the link can drop to standby.
+        CoroutineScope(Dispatchers.Main).launch {
+            delay(1500)
+            if (!isRunning) audio.stopKeepAwake()
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
