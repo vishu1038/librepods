@@ -40,7 +40,7 @@ object MediaController {
     var userPlayedTheMedia = false
     private lateinit var sharedPreferences: SharedPreferences
     private val handler = Handler(Looper.getMainLooper())
-    private val trailingPlaybackCheck = Runnable {
+    private val trailingPlaybackCheck: Runnable = Runnable {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             Log.d("MediaController", "Re-checking playback after debounced burst")
             cb.onPlaybackConfigChanged(audioManager.activePlaybackConfigurations.toMutableList())
@@ -102,7 +102,7 @@ object MediaController {
         audioManager.registerAudioPlaybackCallback(cb, null)
     }
 
-    val cb = object : AudioManager.AudioPlaybackCallback() {
+    val cb: AudioManager.AudioPlaybackCallback = object : AudioManager.AudioPlaybackCallback() {
         @RequiresApi(Build.VERSION_CODES.R)
         override fun onPlaybackConfigChanged(configs: MutableList<AudioPlaybackConfiguration>?) {
             super.onPlaybackConfigChanged(configs)
