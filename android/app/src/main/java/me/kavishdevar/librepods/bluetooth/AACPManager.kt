@@ -36,7 +36,6 @@ import kotlin.io.encoding.ExperimentalEncodingApi
  */
 class AACPManager {
     private val TAG = "AACPManager[${System.identityHashCode(this)}]"
-    private var headTrackingSampleCount = 0
     companion object {
         // Highest sample offset read by HeadTracking/processHeadTrackingData is 34..35.
         const val HEAD_TRACKING_SAMPLE_MIN_SIZE = 36
@@ -497,10 +496,6 @@ class AACPManager {
                     return
                 }
                 samples.forEach { callback?.onHeadTrackingReceived(it) }
-                headTrackingSampleCount += samples.size
-                if (samples.isNotEmpty() && headTrackingSampleCount % 200 < samples.size) {
-                    Log.d(TAG, "HEADTRACKING samples so far: $headTrackingSampleCount (last packet ${samples.size} x ${samples[0].size} bytes)")
-                }
             }
 
             Opcodes.PROXIMITY_KEYS_RSP -> {

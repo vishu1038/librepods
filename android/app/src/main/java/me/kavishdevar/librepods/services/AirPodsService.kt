@@ -1076,9 +1076,6 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
             @SuppressLint("NewApi")
             override fun onHeadTrackingReceived(headTracking: ByteArray) {
-                if (!isHeadTrackingActive && droppedHeadTrackingSamples++ % 200 == 0) {
-                    Log.d(TAG, "Dropping head-tracking sample: isHeadTrackingActive=false (dropped $droppedHeadTrackingSamples)")
-                }
                 if (isHeadTrackingActive) {
                     HeadTracking.processPacket(headTracking)
                     processHeadTrackingData(headTracking)
@@ -2212,18 +2209,12 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     fun processHeadTrackingData(data: ByteArray) {
         val horizontal = ByteBuffer.wrap(data, 32, 2).order(ByteOrder.LITTLE_ENDIAN).short.toInt()
         val vertical = ByteBuffer.wrap(data, 34, 2).order(ByteOrder.LITTLE_ENDIAN).short.toInt()
-        if (processedHeadTrackingSamples++ % 100 == 0) {
-            Log.d(TAG, "Head orientation sample $processedHeadTrackingSamples: h=$horizontal v=$vertical detector=${gestureDetector != null}")
-        }
         try {
             gestureDetector?.processHeadOrientation(horizontal, vertical)
         } catch (e: Exception) {
             Log.w(TAG, "gesture detector on ${data.toHexString()}: ${e.message}")
         }
     }
-
-    private var droppedHeadTrackingSamples = 0
-    private var processedHeadTrackingSamples = 0
 
     private lateinit var connectionReceiver: BroadcastReceiver
 
