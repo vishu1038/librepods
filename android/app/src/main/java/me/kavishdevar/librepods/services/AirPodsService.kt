@@ -2206,8 +2206,8 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
     @RequiresApi(Build.VERSION_CODES.R)
     fun processHeadTrackingData(data: ByteArray) {
-        val horizontal = ByteBuffer.wrap(data, 51, 2).order(ByteOrder.LITTLE_ENDIAN).short.toInt()
-        val vertical = ByteBuffer.wrap(data, 53, 2).order(ByteOrder.LITTLE_ENDIAN).short.toInt()
+        val horizontal = ByteBuffer.wrap(data, 32, 2).order(ByteOrder.LITTLE_ENDIAN).short.toInt()
+        val vertical = ByteBuffer.wrap(data, 34, 2).order(ByteOrder.LITTLE_ENDIAN).short.toInt()
         try {
             gestureDetector?.processHeadOrientation(horizontal, vertical)
         } catch (e: Exception) {
@@ -2803,19 +2803,17 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                                     putExtra("data", buffer.copyOfRange(0, bytesRead))
                                     setPackage(packageName)
                                 })
-                                val bytes = buffer.copyOfRange(0, bytesRead)
-                                val formattedHex = bytes.joinToString(" ") { "%02X".format(it) }
-//                                    CrossDevice.sendReceivedPacket(bytes)
-                                updateNotificationContent(
-                                    true,
-                                    sharedPreferences.getString("name", device.name),
-                                    batteryNotification.getBattery()
-                                )
-
                                 aacpManager.receivePacket(data)
 
+                                // Head-tracking samples arrive at ~200 Hz; updating the notification or
+                                // persisting a log entry per sample trips NotificationManager rate limits.
                                 if (!isHeadTrackingData(data)) {
-                                    Log.d("AirPodsData", "Data received: $formattedHex")
+                                    updateNotificationContent(
+                                        true,
+                                        sharedPreferences.getString("name", device.name),
+                                        batteryNotification.getBattery()
+                                    )
+                                    Log.d("AirPodsData", "Data received: ${data.joinToString(" ") { "%02X".format(it) }}")
                                     logPacket(data, "AirPods")
                                 }
 
