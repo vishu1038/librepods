@@ -307,6 +307,14 @@
     <string name="action_battery_unknown">AirPods battery not available yet</string>
     <string name="action_airpods_not_connected">AirPods aren\'t connected to this phone</string>
     <string name="action_unknown">Unknown AirPods action</string>
+    <string name="stem_presses_title">Double &amp; Triple Press</string>
+    <string name="double_press">Double press</string>
+    <string name="triple_press">Triple press</string>
+    <string name="stem_action_play_pause">Play / Pause</string>
+    <string name="stem_action_next_track">Next track</string>
+    <string name="stem_action_previous_track">Previous track</string>
+    <string name="stem_action_volume_up">Volume up</string>
+    <string name="stem_action_volume_down">Volume down</string>
     <string name="voice_listening">Listening…</string>
     <string name="voice_didnt_catch">Didn\'t catch that</string>
     <string name="voice_asking_gemini">Asking Gemini…</string>
