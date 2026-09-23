@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="noise_cancellation"
+        android:enabled="true"
+        android:icon="@drawable/airpods"
+        android:shortcutShortLabel="@string/action_short_noise_cancellation"
+        android:shortcutLongLabel="@string/action_label_noise_cancellation">
+        <intent
+            android:action="me.kavishdevar.librepods.action.NOISE_CANCELLATION"
+            android:targetPackage="me.kavishdevar.librepods"
+            android:targetClass="me.kavishdevar.librepods.AirPodsActionActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="transparency"
+        android:enabled="true"
+        android:icon="@drawable/airpods"
+        android:shortcutShortLabel="@string/action_short_transparency"
+        android:shortcutLongLabel="@string/action_label_transparency">
+        <intent
+            android:action="me.kavishdevar.librepods.action.TRANSPARENCY"
+            android:targetPackage="me.kavishdevar.librepods"
+            android:targetClass="me.kavishdevar.librepods.AirPodsActionActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="adaptive"
+        android:enabled="true"
+        android:icon="@drawable/airpods"
+        android:shortcutShortLabel="@string/action_short_adaptive"
+        android:shortcutLongLabel="@string/action_label_adaptive">
+        <intent
+            android:action="me.kavishdevar.librepods.action.ADAPTIVE"
+            android:targetPackage="me.kavishdevar.librepods"
+            android:targetClass="me.kavishdevar.librepods.AirPodsActionActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="battery"
+        android:enabled="true"
+        android:icon="@drawable/airpods"
+        android:shortcutShortLabel="@string/action_short_battery"
+        android:shortcutLongLabel="@string/action_label_battery">
+        <intent
+            android:action="me.kavishdevar.librepods.action.BATTERY"
+            android:targetPackage="me.kavishdevar.librepods"
+            android:targetClass="me.kavishdevar.librepods.AirPodsActionActivity" />
+    </shortcut>
+</shortcuts>
